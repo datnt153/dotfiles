@@ -1,11 +1,13 @@
 ---
+# ---------- Ubuntu / Debian ----------
 - name: Update apt cache
   apt:
     update_cache: yes
     cache_valid_time: 3600
   become: yes
+  when: ansible_os_family == "Debian"
 
-- name: Install common utilities
+- name: Install common utilities (apt)
   apt:
     name:
       - curl
@@ -17,14 +19,59 @@
       - rsync
       - zip
       - unzip
-      - neofetch
       - stow
       - jq
     state: present
   become: yes
+  when: ansible_os_family == "Debian"
 
 - name: Install dust using snap
   command: snap install dust
   args:
     creates: /snap/bin/dust
   become: yes
+  when: ansible_os_family == "Debian"
+
+- name: Check if fastfetch is installed
+  command: which fastfetch
+  register: fastfetch_check
+  changed_when: false
+  failed_when: false
+  when: ansible_os_family == "Debian"
+
+- name: Install fastfetch from GitHub release (.deb)
+  apt:
+    deb: "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-{{ 'aarch64' if ansible_architecture == 'aarch64' else 'amd64' }}.deb"
+  become: yes
+  when: ansible_os_family == "Debian" and fastfetch_check.rc != 0
+
+# ---------- macOS ----------
+- name: Check Homebrew is installed
+  stat:
+    path: /opt/homebrew/bin/brew
+  register: brew_bin
+  when: ansible_os_family == "Darwin"
+
+- name: Fail if Homebrew is missing
+  fail:
+    msg: 'Cài Homebrew trước: /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
+  when: ansible_os_family == "Darwin" and not brew_bin.stat.exists
+
+- name: Install common utilities (Homebrew)
+  community.general.homebrew:
+    name:
+      - curl
+      - wget
+      - htop
+      - tree
+      - ncdu
+      - duf
+      - rsync
+      - zip
+      - unzip
+      - fastfetch
+      - stow
+      - jq
+      - dust
+    state: present
+  when: ansible_os_family == "Darwin"

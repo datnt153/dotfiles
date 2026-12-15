@@ -1,7 +1,15 @@
 ---
-- name: Install media tools
+- name: Install media tools (apt)
   apt:
     name:
       - ffmpeg
     state: present
   become: yes
+  when: ansible_os_family == "Debian"
+
+- name: Install media tools (Homebrew)
+  community.general.homebrew:
+    name:
+      - ffmpeg
+    state: present
+  when: ansible_os_family == "Darwin"

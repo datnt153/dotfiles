@@ -4,6 +4,8 @@
 export TERM="xterm-256color"
 export PATH="$PATH:$HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games"
 export PATH="$HOME/.local/bin:$PATH"
+# macOS: Homebrew
+[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
 
 # user configs
 [[ -r "$HOME/.zshrc.local.pre-p10k" ]] && source "$HOME/.zshrc.local.pre-p10k"
@@ -112,9 +114,10 @@ bindkey '^@dso' fzf-docker-stop-containers
 alias "apt-update-list-upgrade"="apt update && apt upgrade --dry-run | grep Inst | sort | fzf && apt upgrade"
 alias "dfh"="df -h | grep -v docker"
 alias "ubuntu-release"="lsb_release -a"
-alias cursor='~/Applications/cursor.AppImage --no-sandbox'
+# alias cursor='~/Applications/cursor.AppImage --no-sandbox'
 alias cc='claude --dangerously-skip-permissions'
-alias ccagy='ccs agy --dangerously-skip-permissions'
+alias ca='agy --dangerously-skip-permissions'
+alias cx='codex --yolo'
 
 # fzf
 export FZF_TMUX=0
@@ -146,26 +149,14 @@ source /etc/profile
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/hdd/anaconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/hdd/anaconda3/etc/profile.d/conda.sh" ]; then
-        . "/hdd/anaconda3/etc/profile.d/conda.sh"
-    else
-        export PATH="/hdd/anaconda3/bin:$PATH"
-    fi
-fi
-unset __conda_setup
-# <<< conda initialize <<<
 #
 #export JAVA_HOME=/usr/lib/jvm/java-1.11.0-openjdk-amd64
 #export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64/bin/java
 #export PATH=$JAVA_HOME/bin:$PATH
+if [[ "$OSTYPE" == linux* ]]; then
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 export PATH=$JAVA_HOME/bin:$PATH
+fi
 
 
 export NVM_DIR="$HOME/.nvm"
@@ -179,12 +170,12 @@ setopt SHARE_HISTORY
 #autoload -Uz add-zsh-hook
 #add-zsh-hook preexec history -a
 
-eval "$(uv generate-shell-completion zsh)"
+command -v uv >/dev/null && eval "$(uv generate-shell-completion zsh)"
 export PATH="$PATH:/opt/mssql-tools18/bin"
 export PATH="$PATH:/opt/mssql-tools18/bin"
 
 # pnpm
-export PNPM_HOME="/home/dat/.local/share/pnpm"
+export PNPM_HOME="$HOME/.local/share/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
@@ -196,4 +187,19 @@ esac
 # and add it to ProxyPal Settings > Amp CLI Integration > Amp API Key
 
 # Amp CLI
-export PATH="/home/dat/.amp/bin:$PATH"
+export PATH="$HOME/.amp/bin:$PATH"
+
+
+
+# Added by Antigravity CLI installer
+export PATH="$HOME/.local/bin:$PATH"
+
+if [[ "$OSTYPE" == linux* ]]; then
+# Flutter + Android SDK (renewl/BlueBird)
+export PATH="/ssd/flutter/bin:$PATH"
+export ANDROID_HOME="/ssd/android-sdk"
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+
+# Bỏ gpg-agent làm ssh-agent (popup passphrase) -> dùng gcr ssh-agent của GNOME
+export SSH_AUTH_SOCK=/run/user/1000/gcr/ssh
+fi

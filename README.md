@@ -4,16 +4,23 @@ Dotfiles + Ansible automation cho workstation/dev machine.
 
 ## Quick Setup
 
+**Ubuntu/Debian**
+
 ```bash
-# 1. Cài Ansible
 sudo apt install -y ansible
-
-# 2. Clone dotfiles
 git clone https://github.com/datnt153/dotfiles.git ~/dotfiles
-
-# 3. Chạy setup
 cd ~/dotfiles/ansible && ansible-playbook playbooks/setup_workstation.yml --ask-become-pass
 ```
+
+**macOS** (cần [Homebrew](https://brew.sh) + `xcode-select --install` trước)
+
+```bash
+brew install ansible
+git clone https://github.com/datnt153/dotfiles.git ~/dotfiles
+cd ~/dotfiles/ansible && ansible-playbook playbooks/setup_workstation.yml
+```
+
+Mỗi role tự chọn `apt` (Debian) hoặc `homebrew` (Darwin) theo `ansible_os_family`.
 
 > Chi tiết: [docs/SERVER_SETUP.md](docs/SERVER_SETUP.md)
 
@@ -41,15 +48,15 @@ Tất cả AI tools đều tắt co-author trong commit messages:
 
 | Role | Packages |
 |------|----------|
-| common | curl, wget, htop, tree, ncdu, duf, rsync, zip, unzip, neofetch, stow, jq, dust |
-| dev_tools | git, gh (GitHub CLI), zsh, tmux, neovim, python3, uv, TPM, antigen, build-essential, postgresql-client (psql) |
-| docker | docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin (+ thêm user vào group `docker`) |
+| common | curl, wget, htop, tree, ncdu, duf, rsync, zip, unzip, fastfetch, stow, jq, dust |
+| dev_tools | git, gh (GitHub CLI), zsh, tmux, neovim, uv, TPM, antigen, psql (+ python3, build-essential trên Ubuntu) |
+| docker | docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin (+ thêm user vào group `docker`) — chỉ Ubuntu |
 | media_tools | ffmpeg |
 | dotfiles | Clone repo + `stow --adopt .` |
 
 ## Requirements
 
-- Ubuntu/Debian
+- Ubuntu/Debian hoặc macOS (Apple Silicon, Homebrew)
 - [Nerd Font](https://www.nerdfonts.com/font-downloads) (cho icons)
 
 ## Manual Stow (không dùng Ansible)

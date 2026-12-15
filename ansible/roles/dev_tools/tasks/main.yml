@@ -1,5 +1,6 @@
 ---
-- name: Install development tools
+# ---------- Ubuntu / Debian ----------
+- name: Install development tools (apt)
   apt:
     name:
       - git
@@ -12,6 +13,7 @@
       - postgresql-client   # psql CLI để kết nối DB
     state: present
   become: yes
+  when: ansible_os_family == "Debian"
 
 - name: Create apt keyrings directory
   file:
@@ -19,6 +21,7 @@
     state: directory
     mode: "0755"
   become: yes
+  when: ansible_os_family == "Debian"
 
 - name: Add GitHub CLI GPG key
   get_url:
@@ -26,6 +29,7 @@
     dest: /etc/apt/keyrings/githubcli-archive-keyring.gpg
     mode: "0644"
   become: yes
+  when: ansible_os_family == "Debian"
 
 - name: Add GitHub CLI apt repository
   apt_repository:
@@ -33,6 +37,7 @@
     filename: github-cli
     state: present
   become: yes
+  when: ansible_os_family == "Debian"
 
 - name: Install GitHub CLI (gh)
   apt:
@@ -40,30 +45,71 @@
     state: present
     update_cache: yes
   become: yes
+  when: ansible_os_family == "Debian"
 
-- name: Install uv (Python package manager)
+# ---------- macOS ----------
+- name: Check Xcode Command Line Tools
+  command: xcode-select -p
+  register: xcode_clt
+  changed_when: false
+  failed_when: false
+  when: ansible_os_family == "Darwin"
+
+- name: Fail if Xcode Command Line Tools are missing
+  fail:
+    msg: "Chạy `xcode-select --install` trước (tương đương build-essential)."
+  when: ansible_os_family == "Darwin" and xcode_clt.rc != 0
+
+- name: Install development tools (Homebrew)
+  community.general.homebrew:
+    name:
+      - git
+      - tmux
+      - neovim
+      - uv
+      - gh
+      - libpq
+    state: present
+  when: ansible_os_family == "Darwin"
+
+- name: Link psql from libpq (keg-only)
+  command: brew link --force libpq
+  args:
+    creates: /opt/homebrew/bin/psql
+  when: ansible_os_family == "Darwin"
+
+# ---------- Chung ----------
+- name: Install uv (Python package manager, Linux)
   shell: curl -LsSf https://astral.sh/uv/install.sh | sh
   args:
     creates: "{{ ansible_env.HOME }}/.local/bin/uv"
+  when: ansible_os_family == "Debian"
 
 - name: Install TMUX Plugin Manager (TPM)
   git:
     repo: https://github.com/tmux-plugins/tpm
     dest: "{{ ansible_env.HOME }}/.tmux/plugins/tpm"
     version: master
+    update: no
+
+- name: Create Antigen directory
+  file:
+    path: "{{ ansible_env.HOME }}/.antigen/antigen"
+    state: directory
 
 - name: Install Antigen (zsh plugin manager)
-  shell: |
-    mkdir -p {{ ansible_env.HOME }}/.antigen/antigen
-    curl -L https://raw.githubusercontent.com/zsh-users/antigen/master/bin/antigen.zsh > {{ ansible_env.HOME }}/.antigen/antigen/antigen.zsh
-  args:
-    creates: "{{ ansible_env.HOME }}/.antigen/antigen/antigen.zsh"
+  get_url:
+    url: https://raw.githubusercontent.com/zsh-users/antigen/master/bin/antigen.zsh
+    dest: "{{ ansible_env.HOME }}/.antigen/antigen/antigen.zsh"
+    force: no
 
+# macOS mặc định đã dùng /bin/zsh
 - name: Set zsh as default shell
   user:
     name: "{{ ansible_user_id }}"
     shell: /usr/bin/zsh
   become: yes
+  when: ansible_os_family == "Debian"
 
 - name: Generate SSH key if not exists
   command: ssh-keygen -t ed25519 -C "{{ ansible_user_id }}@{{ ansible_hostname }}" -f {{ ansible_env.HOME }}/.ssh/id_ed25519 -N ""
