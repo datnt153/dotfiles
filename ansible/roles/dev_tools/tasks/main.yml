@@ -6,7 +6,6 @@
       - git
       - zsh
       - tmux
-      - neovim
       - python3
       - python3-pip
       - build-essential
@@ -65,7 +64,6 @@
     name:
       - git
       - tmux
-      - neovim
       - uv
       - gh
       - libpq

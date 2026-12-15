@@ -1,0 +1,87 @@
+---
+# Neovim + LazyVim. Chạy SAU role dotfiles (cần ~/.config/nvim đã được stow).
+
+# ---------- macOS ----------
+- name: Install neovim + LazyVim deps (Homebrew)
+  community.general.homebrew:
+    name:
+      - neovim
+      - ripgrep
+      - fd
+      - lazygit
+      - tree-sitter-cli
+    state: present
+  when: ansible_os_family == "Darwin"
+
+# ---------- Ubuntu / Debian ----------
+# apt neovim quá cũ (< 0.11.2) -> dùng GitHub release
+- name: Install ripgrep + fd (apt)
+  apt:
+    name:
+      - ripgrep
+      - fd-find
+    state: present
+  become: yes
+  when: ansible_os_family == "Debian"
+
+- name: Link fdfind -> fd
+  file:
+    src: /usr/bin/fdfind
+    dest: "{{ ansible_env.HOME }}/.local/bin/fd"
+    state: link
+    force: yes
+  when: ansible_os_family == "Debian"
+
+- name: Install Neovim (GitHub release)
+  unarchive:
+    src: "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-{{ nvim_arch }}.tar.gz"
+    dest: /opt
+    remote_src: yes
+    creates: "/opt/nvim-linux-{{ nvim_arch }}/bin/nvim"
+  become: yes
+  when: ansible_os_family == "Debian"
+
+- name: Link nvim into /usr/local/bin
+  file:
+    src: "/opt/nvim-linux-{{ nvim_arch }}/bin/nvim"
+    dest: /usr/local/bin/nvim
+    state: link
+    force: yes
+  become: yes
+  when: ansible_os_family == "Debian"
+
+- name: Install lazygit (GitHub release)
+  unarchive:
+    src: "https://github.com/jesseduffield/lazygit/releases/download/v{{ lazygit_version }}/lazygit_{{ lazygit_version }}_Linux_{{ nvim_arch }}.tar.gz"
+    dest: /usr/local/bin
+    remote_src: yes
+    include: [lazygit]
+    creates: /usr/local/bin/lazygit
+  become: yes
+  when: ansible_os_family == "Debian"
+
+- name: Install tree-sitter CLI (GitHub release)
+  shell: |
+    set -e
+    curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-{{ 'arm64' if nvim_arch == 'arm64' else 'x64' }}.gz" | gunzip > /usr/local/bin/tree-sitter
+    chmod +x /usr/local/bin/tree-sitter
+  args:
+    creates: /usr/local/bin/tree-sitter
+    executable: /bin/bash
+  become: yes
+  when: ansible_os_family == "Debian"
+
+# ---------- Chung: tải plugin LazyVim + Mason tools ----------
+- name: Sync LazyVim plugins (headless)
+  command: nvim --headless "+Lazy! sync" +qa
+  args:
+    creates: "{{ ansible_env.HOME }}/.local/share/nvim/lazy/LazyVim"
+  environment:
+    PATH: "/opt/homebrew/bin:/usr/local/bin:{{ ansible_env.PATH }}"
+
+- name: Install Mason tools (headless)
+  command: nvim --headless "+Lazy! load mason.nvim" "+MasonInstall stylua shfmt lua-language-server" +qa
+  args:
+    creates: "{{ ansible_env.HOME }}/.local/share/nvim/mason/bin/stylua"
+  environment:
+    PATH: "/opt/homebrew/bin:/usr/local/bin:{{ ansible_env.PATH }}"

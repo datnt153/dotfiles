@@ -30,6 +30,21 @@
   args:
     executable: /bin/bash
 
+# Config nvim cũ (thư mục thật) phải dời đi hẳn, nếu không `stow --adopt`
+# sẽ ghi đè config LazyVim trong repo bằng file cũ.
+- name: Move existing nvim config out of the way
+  shell: |
+    d="{{ ansible_env.HOME }}/.config/nvim"
+    if [ -d "$d" ] && [ ! -L "$d" ]; then
+      mv "$d" "$d.backup.$(date +%Y%m%d%H%M%S)"
+      for x in share state cache; do
+        case $x in share) p=.local/share;; state) p=.local/state;; cache) p=.cache;; esac
+        [ -d "{{ ansible_env.HOME }}/$p/nvim" ] && mv "{{ ansible_env.HOME }}/$p/nvim" "{{ ansible_env.HOME }}/$p/nvim.backup.$(date +%Y%m%d%H%M%S)"
+      done
+    fi
+  args:
+    executable: /bin/bash
+
 - name: Run stow to create symlinks
   shell: cd {{ ansible_env.HOME }}/dotfiles && stow --adopt .
   args:

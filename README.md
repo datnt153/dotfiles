@@ -32,6 +32,7 @@ Mỗi role tự chọn `apt` (Debian) hoặc `homebrew` (Darwin) theo `ansible_o
 | tmux | `.tmux.conf` | Tokyo Night theme, TPM plugins |
 | kitty | `.config/kitty/` | GPU terminal emulator |
 | alacritty | `.config/alacritty/` | Terminal emulator |
+| neovim | `.config/nvim/` | LazyVim starter |
 | Claude Code | `.claude/` | Settings, hooks, CLAUDE.md |
 | Amp | `.config/amp/` | AI coding assistant |
 | Factory | `.factory/` | Droid AI assistant |
@@ -49,11 +50,12 @@ Tất cả AI tools đều tắt co-author trong commit messages:
 | Role | Packages |
 |------|----------|
 | common | curl, wget, htop, tree, ncdu, duf, rsync, zip, unzip, fastfetch, stow, jq, dust |
-| dev_tools | git, gh (GitHub CLI), zsh, tmux, neovim, uv, TPM, antigen, psql (+ python3, build-essential trên Ubuntu) |
+| dev_tools | git, gh (GitHub CLI), zsh, tmux, uv, TPM, antigen, psql (+ python3, build-essential trên Ubuntu) |
 | docker | docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin (+ thêm user vào group `docker`) — chỉ Ubuntu |
 | media_tools | ffmpeg |
 | apps | kitty, alacritty, amp, droid (+ OrbStack trên macOS) |
 | dotfiles | Clone repo + `stow --adopt .` |
+| neovim | Neovim (GitHub release trên Ubuntu) + LazyVim, ripgrep, fd, lazygit, tree-sitter CLI, Mason tools |
 
 ## Requirements
 
