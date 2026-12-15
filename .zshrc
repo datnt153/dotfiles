@@ -4,8 +4,6 @@
 export TERM="xterm-256color"
 export PATH="$PATH:$HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games"
 export PATH="$HOME/.local/bin:$PATH"
-# macOS: Homebrew
-[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
 
 # user configs
 [[ -r "$HOME/.zshrc.local.pre-p10k" ]] && source "$HOME/.zshrc.local.pre-p10k"
@@ -138,7 +136,10 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=240" # gray highlight
 # EXPORT VARIABLES
 
 # PATHS
-source /etc/profile
+# Linux: /etc/profile. macOS: KHÔNG source (path_helper đẩy /usr/bin lên trước Homebrew)
+[[ "$OSTYPE" == linux* ]] && source /etc/profile
+# macOS: Homebrew (đặt sau để /opt/homebrew/bin đứng trước /usr/bin)
+[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
 [[ -r "$HOME/.rye/env" ]] && source "$HOME/.rye/env"
 
 
@@ -158,10 +159,6 @@ export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 export PATH=$JAVA_HOME/bin:$PATH
 fi
 
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 # Chia sẻ history giữa các phiên shell
 setopt INC_APPEND_HISTORY

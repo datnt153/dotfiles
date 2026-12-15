@@ -1,0 +1,47 @@
+---
+# ---------- Ubuntu / Debian ----------
+- name: Install GUI terminals (apt)
+  apt:
+    name:
+      - kitty
+      - alacritty
+    state: present
+  become: yes
+  when: ansible_os_family == "Debian"
+
+# ---------- macOS ----------
+- name: Install apps (Homebrew cask)
+  community.general.homebrew_cask:
+    name:
+      - kitty
+      - orbstack        # Docker engine + docker/compose CLI cho macOS
+    state: present
+  when: ansible_os_family == "Darwin"
+
+- name: Install Alacritty from GitHub release (macOS)
+  shell: |
+    set -e
+    TMP=$(mktemp -d)
+    curl -fsSL -o "$TMP/a.dmg" "https://github.com/alacritty/alacritty/releases/download/v{{ alacritty_version }}/Alacritty-v{{ alacritty_version }}.dmg"
+    MNT=$(hdiutil attach -nobrowse -readonly "$TMP/a.dmg" | grep -o '/Volumes/.*' | head -1)
+    cp -R "$MNT/Alacritty.app" /Applications/
+    hdiutil detach -quiet "$MNT"
+    xattr -dr com.apple.quarantine /Applications/Alacritty.app
+    rm -rf "$TMP"
+  args:
+    creates: /Applications/Alacritty.app
+    executable: /bin/bash
+  when: ansible_os_family == "Darwin"
+
+# ---------- Chung: AI CLIs (cài vào ~/.local/bin) ----------
+- name: Install Amp CLI
+  shell: curl -fsSL https://ampcode.com/install.sh | bash
+  args:
+    creates: "{{ ansible_env.HOME }}/.local/bin/amp"
+    executable: /bin/bash
+
+- name: Install Factory Droid CLI
+  shell: curl -fsSL https://app.factory.ai/cli | sh
+  args:
+    creates: "{{ ansible_env.HOME }}/.local/bin/droid"
+    executable: /bin/bash

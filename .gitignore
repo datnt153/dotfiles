@@ -19,7 +19,6 @@
 .claude/downloads/
 .claude/plugins/
 .claude/skills/
-.claude/statusline.cjs
 .claude/teams/
 .claude/usage-data/
 .claude/statsig/
@@ -46,3 +45,6 @@
 # OS
 .DS_Store
 Thumbs.db
+
+# Local backups
+*.bak

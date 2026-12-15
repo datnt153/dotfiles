@@ -12,7 +12,7 @@
 
 - name: Backup existing config files before stow
   shell: |
-    for f in .tmux.conf .zshrc; do
+    for f in .tmux.conf .zshrc .p10k.zsh .claude/statusline.cjs; do
       if [ -f "{{ ansible_env.HOME }}/$f" ] && [ ! -L "{{ ansible_env.HOME }}/$f" ]; then
         mv "{{ ansible_env.HOME }}/$f" "{{ ansible_env.HOME }}/${f}.backup"
       fi

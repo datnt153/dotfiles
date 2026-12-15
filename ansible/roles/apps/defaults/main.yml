@@ -1,0 +1,3 @@
+---
+# Homebrew đã disable cask alacritty (không qua Gatekeeper) -> cài từ GitHub release
+alacritty_version: "0.17.0"
