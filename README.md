@@ -53,7 +53,7 @@ Tất cả AI tools đều tắt co-author trong commit messages:
 | dev_tools | git, gh (GitHub CLI), zsh, tmux, uv, TPM, antigen, psql (+ python3, build-essential trên Ubuntu) |
 | docker | docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin (+ thêm user vào group `docker`) — chỉ Ubuntu |
 | media_tools | ffmpeg |
-| apps | kitty, alacritty, amp, droid (+ OrbStack trên macOS) |
+| apps | kitty, alacritty, amp, droid (+ Docker Desktop trên macOS) |
 | dotfiles | Clone repo + `stow --adopt .` |
 | neovim | Neovim (GitHub release trên Ubuntu) + LazyVim, ripgrep, fd, lazygit, tree-sitter CLI, Mason tools |
 

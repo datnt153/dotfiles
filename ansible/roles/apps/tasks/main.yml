@@ -14,7 +14,7 @@
   community.general.homebrew_cask:
     name:
       - kitty
-      - orbstack        # Docker engine + docker/compose CLI cho macOS
+      - docker-desktop  # Docker engine + docker/compose CLI cho macOS
     state: present
   when: ansible_os_family == "Darwin"
 
