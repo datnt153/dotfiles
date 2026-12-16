@@ -1,0 +1,7 @@
+{
+  "name": "dat-local",
+  "owner": { "name": "Dat" },
+  "plugins": [
+    { "name": "usage-bar", "source": "./usage-bar", "description": "Band above the prompt: 5h / 7d plan limits, session tokens, cost" }
+  ]
+}
