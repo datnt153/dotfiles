@@ -1,0 +1,38 @@
+---
+# Tailscale: cài app/daemon. Đăng nhập là bước thủ công (cần trình duyệt).
+
+# ---------- macOS ----------
+- name: Check Tailscale.app
+  stat:
+    path: /Applications/Tailscale.app
+  register: tailscale_app
+  when: ansible_os_family == "Darwin"
+
+- name: Install Tailscale (Homebrew cask)
+  community.general.homebrew_cask:
+    name: tailscale-app
+    state: present
+  when: ansible_os_family == "Darwin" and not tailscale_app.stat.exists
+
+# ---------- Ubuntu / Debian ----------
+- name: Install Tailscale (official script)
+  shell: curl -fsSL https://tailscale.com/install.sh | sh
+  args:
+    creates: /usr/bin/tailscale
+    executable: /bin/bash
+  become: yes
+  when: ansible_os_family == "Debian"
+
+- name: Enable and start tailscaled
+  service:
+    name: tailscaled
+    enabled: yes
+    state: started
+  become: yes
+  when: ansible_os_family == "Debian"
+
+- name: Tailscale login hint
+  debug:
+    msg: >-
+      {{ 'Mở Tailscale (open -a Tailscale) -> icon trên menu bar -> Log in.'
+         if ansible_os_family == 'Darwin' else 'Chạy: sudo tailscale up' }}

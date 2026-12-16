@@ -9,6 +9,9 @@
     - role: docker          # 3. Cài Docker CE + compose plugin + add user vào group docker
       when: ansible_os_family == "Debian"   # macOS: Docker Desktop (role apps)
     - role: media_tools     # 4. Cài media tools (ffmpeg)
-    - role: apps            # 5. kitty, alacritty, Docker Desktop (macOS), amp, droid
-    - role: dotfiles        # 6. Clone dotfiles + stow configs
-    - role: neovim          # 7. CUỐI CÙNG: neovim + LazyVim (cần ~/.config/nvim đã stow)
+    - role: apps            # 5. kitty, alacritty, Docker Desktop, Obsidian, Claude... (macOS), amp, droid, agy
+    - role: tailscale       # 6. Tailscale (đăng nhập thủ công sau)
+    - role: dotfiles        # 7. Clone dotfiles + stow configs
+    - role: neovim          # 8. CUỐI CÙNG: neovim + LazyVim (cần ~/.config/nvim đã stow)
+    - role: syncthing       # 9. (tuỳ chọn) Sync Obsidian từ home: -e syncthing_obsidian=true
+      when: ansible_os_family == "Darwin" and syncthing_obsidian | default(false) | bool

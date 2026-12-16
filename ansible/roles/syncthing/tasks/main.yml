@@ -1,0 +1,93 @@
+---
+# macOS: cài Syncthing, ghép cặp với máy home và nhận folder Obsidian.
+- name: Install Syncthing (Homebrew)
+  community.general.homebrew:
+    name: syncthing
+    state: present
+
+- name: Start Syncthing service
+  command: brew services start syncthing
+  register: st_service
+  changed_when: "'Successfully started' in st_service.stdout"
+
+- name: Wait for Syncthing config (API key)
+  wait_for:
+    path: "{{ syncthing_config }}"
+    search_regex: "<apikey>"
+    timeout: 60
+
+- name: Read local API key
+  shell: sed -n 's:.*<apikey>\(.*\)</apikey>.*:\1:p' "{{ syncthing_config }}" | head -1
+  register: st_key
+  changed_when: false
+  no_log: true
+
+- name: Get local device ID
+  uri:
+    url: "{{ syncthing_api }}/system/status"
+    headers: { X-API-Key: "{{ st_key.stdout }}" }
+  register: st_local
+  retries: 30
+  delay: 1
+  until: st_local.status == 200
+
+- name: Add this machine + share folder on home (via SSH)
+  shell: |
+    ssh "{{ syncthing_home_ssh }}" bash -s -- "{{ st_local.json.myID }}" "{{ ansible_hostname }}" "{{ syncthing_folder_id }}" <<'REMOTE'
+    set -e
+    MAC_ID=$1; MAC_NAME=$2; FID=$3
+    CFG=~/.config/syncthing/config.xml
+    [ -f "$CFG" ] || CFG=~/.local/state/syncthing/config.xml
+    KEY=$(sed -n 's:.*<apikey>\(.*\)</apikey>.*:\1:p' "$CFG" | head -1)
+    ADDR=$(sed -n '/<gui /,/<\/gui>/s:.*<address>\(.*\)</address>.*:\1:p' "$CFG" | head -1)
+    api() { curl -fsSk -H "X-API-Key: $KEY" "http://$ADDR/rest/$1" "${@:2}"; }
+    api config/devices -X POST -d "{\"deviceID\":\"$MAC_ID\",\"name\":\"$MAC_NAME\",\"addresses\":[\"dynamic\"]}" >/dev/null
+    api config/folders/$FID | jq --arg id "$MAC_ID" '.devices |= (map(select(.deviceID != $id)) + [{deviceID:$id}])' \
+      | api config/folders/$FID -X PUT -d @- >/dev/null
+    api system/status | jq -r .myID
+    REMOTE
+  args:
+    executable: /bin/bash
+  register: st_home
+  changed_when: false
+
+- name: Add home device locally
+  uri:
+    url: "{{ syncthing_api }}/config/devices"
+    method: POST
+    headers: { X-API-Key: "{{ st_key.stdout }}" }
+    body_format: json
+    body:
+      deviceID: "{{ st_home.stdout | trim }}"
+      name: "{{ syncthing_home_name }}"
+      addresses: ["{{ syncthing_home_address }}", "dynamic"]
+
+- name: Create Obsidian folder
+  file:
+    path: "{{ syncthing_folder_path }}"
+    state: directory
+
+- name: Check Obsidian folder in Syncthing
+  uri:
+    url: "{{ syncthing_api }}/config/folders/{{ syncthing_folder_id }}"
+    headers: { X-API-Key: "{{ st_key.stdout }}" }
+    status_code: [200, 404]
+  register: st_folder
+
+- name: Add Obsidian folder locally
+  uri:
+    url: "{{ syncthing_api }}/config/folders"
+    method: POST
+    headers: { X-API-Key: "{{ st_key.stdout }}" }
+    body_format: json
+    body:
+      id: "{{ syncthing_folder_id }}"
+      label: "{{ syncthing_folder_label }}"
+      path: "{{ syncthing_folder_path }}"
+      devices: [{ deviceID: "{{ st_home.stdout | trim }}" }]
+  when: st_folder.status == 404
+  changed_when: true
+
+- name: Syncthing done
+  debug:
+    msg: "Obsidian sync về {{ syncthing_folder_path }} — xem tiến độ: http://127.0.0.1:8384"

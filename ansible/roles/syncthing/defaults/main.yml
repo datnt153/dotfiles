@@ -1,0 +1,12 @@
+---
+# Sync vault Obsidian từ máy home (đã chạy Syncthing) về máy này qua Tailscale.
+# Role chỉ chạy khi bật: ansible-playbook ... -e syncthing_obsidian=true
+syncthing_obsidian: false
+syncthing_home_ssh: "dat@home-rtx3090"         # SSH tới máy home (đã add key)
+syncthing_home_name: "home-rtx3090"
+syncthing_home_address: "tcp://home-rtx3090:22000"   # Tailscale MagicDNS
+syncthing_folder_id: "obsidian-datnt114-hg-4090"
+syncthing_folder_label: "Obsidian-datnt114"
+syncthing_folder_path: "{{ ansible_env.HOME }}/obsidians/datnt114"
+syncthing_config: "{{ ansible_env.HOME }}/Library/Application Support/Syncthing/config.xml"
+syncthing_api: "http://127.0.0.1:8384/rest"

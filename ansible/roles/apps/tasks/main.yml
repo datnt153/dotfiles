@@ -18,6 +18,15 @@
     state: present
   when: ansible_os_family == "Darwin"
 
+# Bỏ qua app đã cài tay (không qua brew) thay vì fail cả role
+- name: Install extra apps (Homebrew cask)
+  community.general.homebrew_cask:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ mac_extra_casks }}"
+  ignore_errors: yes
+  when: ansible_os_family == "Darwin"
+
 - name: Install Alacritty from GitHub release (macOS)
   shell: |
     set -e
@@ -44,4 +53,10 @@
   shell: curl -fsSL https://app.factory.ai/cli | sh
   args:
     creates: "{{ ansible_env.HOME }}/.local/bin/droid"
+    executable: /bin/bash
+
+- name: Install Antigravity CLI (agy)
+  shell: curl -fsSL https://antigravity.google/cli/install.sh | bash
+  args:
+    creates: "{{ ansible_env.HOME }}/.local/bin/agy"
     executable: /bin/bash

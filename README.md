@@ -20,6 +20,12 @@ git clone https://github.com/datnt153/dotfiles.git ~/dotfiles
 cd ~/dotfiles/ansible && ansible-playbook playbooks/setup_workstation.yml
 ```
 
+**Tuỳ chọn — sync vault Obsidian từ máy home** (Syncthing qua Tailscale, cần SSH được tới `home-rtx3090`):
+
+```bash
+cd ~/dotfiles/ansible && ansible-playbook playbooks/setup_workstation.yml -e syncthing_obsidian=true
+```
+
 Mỗi role tự chọn `apt` (Debian) hoặc `homebrew` (Darwin) theo `ansible_os_family`.
 
 > Chi tiết: [docs/SERVER_SETUP.md](docs/SERVER_SETUP.md)
@@ -50,12 +56,14 @@ Tất cả AI tools đều tắt co-author trong commit messages:
 | Role | Packages |
 |------|----------|
 | common | curl, wget, htop, tree, ncdu, duf, rsync, zip, unzip, fastfetch, stow, jq, dust |
-| dev_tools | git, gh (GitHub CLI), zsh, tmux, uv, TPM, antigen, psql (+ python3, build-essential trên Ubuntu) |
+| dev_tools | git, gh (GitHub CLI), zsh, tmux, fzf, git-lfs, uv, TPM, antigen, psql (+ node, diff-so-fancy trên macOS) (+ python3, build-essential trên Ubuntu) |
 | docker | docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin (+ thêm user vào group `docker`) — chỉ Ubuntu |
 | media_tools | ffmpeg |
-| apps | kitty, alacritty, amp, droid (+ Docker Desktop trên macOS) |
+| apps | kitty, alacritty, amp, droid, agy (+ Docker Desktop, Obsidian, Claude, Codex, Antigravity, Meslo Nerd Font trên macOS) |
+| tailscale | Tailscale app (macOS) / tailscaled (Ubuntu) — đăng nhập thủ công |
 | dotfiles | Clone repo + `stow --adopt .` |
 | neovim | Neovim (GitHub release trên Ubuntu) + LazyVim, ripgrep, fd, lazygit, tree-sitter CLI, Mason tools |
+| syncthing | (tuỳ chọn, macOS) Syncthing + ghép cặp với home, nhận folder Obsidian về `~/obsidians/datnt114` |
 
 ## Requirements
 

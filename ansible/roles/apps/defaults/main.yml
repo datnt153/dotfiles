@@ -1,3 +1,11 @@
 ---
 # Homebrew đã disable cask alacritty (không qua Gatekeeper) -> cài từ GitHub release
 alacritty_version: "0.17.0"
+
+# Cask macOS phụ (lỗi từng cái không chặn playbook)
+mac_extra_casks:
+  - obsidian
+  - font-meslo-lg-nerd-font
+  - claude
+  - codex
+  - antigravity
